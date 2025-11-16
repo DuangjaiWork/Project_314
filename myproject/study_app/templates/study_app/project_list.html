@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><title>My Projects</title></head><body>
+<h1>All Study Plans</h1>
+<ul>
+{% for p in projects %}
+    <li>
+        <a href="{{ p.get_absolute_url }}">{{ p }}</a>
+        ({{ p.created_at|date:"d M Y" }})
+        <form method="post" action="{% url 'project_delete' p.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('Delete?')">Delete</button>
+        </form>
+    </li>
+{% empty %}
+    <li>No plans yet.</li>
+{% endfor %}
+</ul>
+<a href="{% url 'home' %}">Create New Plan</a>
+</body></html>

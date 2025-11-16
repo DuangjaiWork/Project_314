@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Study Plan – {{ project }}</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        .strength { color: #27ae60; font-style: italic; }
+        .weakness { color: #e74c3c; font-style: italic; }
+        .reason { font-size: 0.9em; color: #555; margin-top: 4px; }
+        .btn { background: #3498db; color: white; padding: 8px 14px;
+               text-decoration: none; border-radius: 4px; display: inline-block; margin: 5px 5px 0 0; }
+        .btn:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; }
+    </style>
+</head>
+<body>
+<h1>Study Plan – {{ project }}</h1>
+
+<p><strong>Student profile:</strong> {{ project.student_profile|default:"(none)" }}</p>
+
+<ol>
+{% for s in plan %}
+    <li>
+        <strong>{{ s.name }}</strong> —
+        {{ s.num_sessions }} session{{ s.num_sessions|pluralize }}
+        ({{ s.session_hours|floatformat:1 }} h each)
+        {% if s.note %}
+            <span class="strength">(You are good at this)</span>
+        {% endif %}
+
+        {% if s.reason %}
+            <div class="reason">{{ s.reason }}</div>
+        {% endif %}
+
+        <div class="reason" style="margin-top: 6px;">
+            {% if s.latest_quiz and s.latest_quiz.score is not None %}
+                Last quiz: <strong>{{ s.latest_quiz.score }} / {{ s.latest_quiz.questions|length }}</strong>
+                ({{ s.latest_quiz.created_at|date:"d M Y H:i" }})
+            {% else %}
+                No quiz taken for this subject yet.
+            {% endif %}
+        </div>
+
+        <a href="{% url 'subject_quiz' project.pk s.index %}" class="btn btn-success">
+            Take a 10-question quiz
+        </a>
+    </li>
+{% endfor %}
+</ol>
+
+<hr>
+<a href="{% url 'project_list' %}" class="btn">All Projects</a>
+<a href="{% url 'home' %}" class="btn btn-success">New Plan</a>
+</body>
+</html>

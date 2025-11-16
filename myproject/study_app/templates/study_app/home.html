@@ -1,0 +1,36 @@
+{# study_app/templates/study_app/home.html #}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Study Planner</title>
+    <style>
+        body {font-family: Arial; margin: 40px; line-height: 1.6;}
+        .btn {background: #3498db; color: white; padding: 10px 16px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 5px;}
+        .btn:hover {background: #2980b9;}
+        .btn-danger {background: #e74c3c;}
+        .btn-success {background: #27ae60;}
+        input, button {margin: 8px 0;}
+    </style>
+</head>
+<body>
+    <h1>Study Prioritization Planner</h1>
+
+    <!-- Navigation Buttons -->
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'project_list' %}" class="btn">View All Projects</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Generate Plan</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red; margin-top: 15px;">{{ error }}</p>
+    {% endif %}
+
+    <hr>
+    <small><strong>Tip:</strong> Check subjects you're good at — they will be scheduled <em>later</em> so you focus on weak areas first.</small>
+</body>
+</html>

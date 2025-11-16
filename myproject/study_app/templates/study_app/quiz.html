@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz – {{ project }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .btn { background: #3498db; color: white; padding: 8px 14px;
+               text-decoration: none; border-radius: 4px; display: inline-block; margin: 5px 5px 0 0; }
+        .btn:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; }
+        .question-block { margin-bottom: 20px; padding: 12px; border: 1px solid #ddd; border-radius: 4px; }
+        .correct { color: #27ae60; font-weight: bold; }
+        .incorrect { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Quiz for {{ project }} – {{ subject.name }}</h1>
+
+    {% if submitted %}
+        <p><strong>Your score:</strong> {{ score }} / {{ total }}</p>
+
+        <p>
+            <a href="{{ project.get_absolute_url }}" class="btn">Back to Study Plan</a>
+            <a href="{% url 'subject_quiz' project.pk subject_index %}" class="btn btn-success">Take another quiz</a>
+        </p>
+
+        <hr>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="quiz_id" value="{{ quiz.id }}">
+        <ol>
+
+           {% if submitted %}
+                {% for q in merged %}
+                    <li class="question-block">
+
+                        {% if q.subject %}
+                            <div><strong>Subject:</strong> {{ q.subject }}</div>
+                        {% endif %}
+
+                        <div>{{ q.question }}</div>
+
+                        <div style="margin-top: 8px;">
+                            {% for opt in q.options %}
+                                {% with forloop.counter0 as oi %}
+                                    <label style="display:block;">
+
+                                        <input type="radio"
+                                            disabled
+                                            {% if q.selected == oi %}
+                                            checked
+                                            {% endif %}
+                                        >
+
+                                        {% if oi == q.correct_index %}
+                                            <span class="correct">
+                                                {{ opt }} (correct)
+                                            </span>
+                                        {% elif q.selected == oi %}
+                                            <span class="incorrect">
+                                                {{ opt }} (your answer)
+                                            </span>
+                                        {% else %}
+                                            <span>
+                                                {{ opt }}
+                                            </span>
+                                        {% endif %}
+
+                                    </label>
+                                {% endwith %}
+                            {% endfor %}
+                        </div>
+
+                    </li>
+                {% endfor %}
+            {% else %}
+                {# ------- SHOW QUIZ MODE ------- #}
+                {% for q in quiz.questions %}
+                    <li class="question-block">
+                        {% if q.subject %}
+                            <div><strong>Subject:</strong> {{ q.subject }}</div>
+                        {% endif %}
+
+                        <div>{{ q.question }}</div>
+
+                        <div style="margin-top: 8px;">
+                            {% for opt in q.options %}
+                                {% with forloop.parentloop.counter0 as qi %}
+                                {% with forloop.counter0 as oi %}
+                                    <label style="display:block;">
+                                        <input type="radio"
+                                               name="q{{ qi }}"
+                                               value="{{ oi }}">
+                                        {{ opt }}
+                                    </label>
+                                {% endwith %}
+                                {% endwith %}
+                            {% endfor %}
+                        </div>
+                    </li>
+                {% endfor %}
+            {% endif %}
+        </ol>
+
+        {% if not submitted %}
+            <button type="submit" class="btn btn-success">Submit Quiz</button>
+        {% endif %}
+    </form>
+
+    <p style="margin-top: 20px;">
+        <a href="{{ project.get_absolute_url }}" class="btn">Back to Study Plan</a>
+    </p>
+</body>
+</html>

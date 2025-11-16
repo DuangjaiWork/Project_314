@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><title>Delete {{ project }}</title></head><body>
+<h1>Delete {{ project }}?</h1>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete</button>
+    <a href="{% url 'project_list' %}">Cancel</a>
+</form>
+</body></html>

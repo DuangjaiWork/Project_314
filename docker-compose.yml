@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    container_name: web_314
+    volumes:
+      - .:/usr/src/app:rw
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LLM_API_BASE=http://host.docker.internal:11434
+      - LLM_MODEL=gpt-oss:120b-cloud
